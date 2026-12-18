@@ -90,8 +90,8 @@ jobs:
           SENDER: ${{ secrets.SENDER }}
           RECEIVER: ${{ secrets.RECEIVER }}
           SENDER_PASSWORD: ${{ secrets.SENDER_PASSWORD }}
-          MAX_PAPER_NUM: ${{ secrets.MAX_PAPER_NUM }}
-          USE_LLM_API: ${{ secrets.USE_LLM_API }}
+          MAX_PAPER_NUM: ${{ vars.MAX_PAPER_NUM || secrets.MAX_PAPER_NUM }}
+          USE_LLM_API: ${{ vars.USE_LLM_API || secrets.USE_LLM_API }}
           EMBEDDING_API_KEY: ${{ steps.source.outputs.dir == '.' && secrets.EMBEDDING_API_KEY || '' }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_API_BASE: ${{ secrets.OPENAI_API_BASE }}
