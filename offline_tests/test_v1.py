@@ -1,5 +1,7 @@
 """Exercise the real adapter, receipt format, Paper, HTML and SMTP call without network."""
 import os
+from contextlib import redirect_stdout
+from io import StringIO
 import sys
 import json
 import hmac
@@ -70,6 +72,28 @@ class V1Tests(unittest.TestCase):
     def run_mode(self, **kw):
         os.environ["STATE_KEY"] = "secret"
         integration.run_tracked(self.exe, today=NOW, directory=self.folder, **kw)
+
+    def test_paper_progress_and_checkpoint_order(self):
+        self.cfg.executor.max_paper_num = 2
+        self.arxiv.full_text.return_value = "paper text"
+        self.llm.chat.completions.create.return_value = NS(choices=[NS(message=NS(content="[]"))])
+        with redirect_stdout(StringIO()) as output:
+            self.run_mode(start=DAY, end=DAY)
+        log = output.getvalue()
+        steps = [f"{DAY} paper [{i}/2] {stage}" for i in (1, 2)
+                 for stage in ("fetching full text", "generating TLDR", "extracting affiliations", "ready")]
+        steps.extend(["sending email", "SMTP accepted email", "checkpoint saved"])
+        positions = [log.index(step) for step in steps]
+        self.assertEqual(positions, sorted(positions))
+        self.assertNotIn("paper text", log)
+
+    def test_failed_delivery_never_logs_success(self):
+        self.smtp.sendmail.side_effect = smtplib.SMTPException()
+        with redirect_stdout(StringIO()) as output, self.assertRaises(smtplib.SMTPException):
+            self.run_mode(start=DAY, end=DAY)
+        self.assertIn("sending email", output.getvalue())
+        self.assertNotIn("SMTP accepted", output.getvalue())
+        self.assertNotIn("checkpoint saved", output.getvalue())
 
     def test_daily_before_replay_then_restart(self):
         self.run_mode(auto_start=DAY)

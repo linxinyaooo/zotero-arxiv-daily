@@ -88,20 +88,30 @@ def run_tracked(executor, *, start=None, end=None, auto_start=None, resume=False
 
     def deliver(day, selected):
         papers = []
-        for candidate in selected:
+        label = day.isoformat() if day else "RSS"
+        print(f"{label} selected {len(selected)} papers", flush=True)
+        for index, candidate in enumerate(selected, 1):
+            prefix = f"{label} paper [{index}/{len(selected)}]"
             paper = candidate.paper
             if paper.source == "arxiv":
+                print(f"{prefix} fetching full text", flush=True)
                 paper.full_text = arxiv.full_text(candidate.arxiv_id, paper.title)
             # The regular pipeline tolerates LLM errors. A tracked digest must
             # fail before SMTP if generation failed, so the date remains open.
+            print(f"{prefix} generating TLDR", flush=True)
             paper.generate_tldr(executor.openai_client, config.llm, strict=True)
             if not paper.tldr or not paper.tldr.strip():
                 raise ValueError("Empty LLM summary")
+            if paper.full_text is not None:
+                print(f"{prefix} extracting affiliations", flush=True)
             paper.generate_affiliations(executor.openai_client, config.llm)
             papers.append(paper)
+            print(f"{prefix} ready", flush=True)
         html = render_email(papers)
         store.check_current()
+        print(f"{label} sending email", flush=True)
         send_email(config, html, digest_day=day.isoformat() if day else None)
+        print(f"{label} SMTP accepted email", flush=True)
 
     with open_store(directory, os.environ.pop("STATE_KEY", "")) as store:
         if auto_start and not (start or end or resume):

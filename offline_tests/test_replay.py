@@ -1,4 +1,6 @@
 import os
+from contextlib import redirect_stdout
+from io import StringIO
 import tempfile
 import unittest
 from datetime import date
@@ -29,6 +31,17 @@ class ReplayTests(unittest.TestCase):
                     limit=-1, search=self.fetch, rank=rank, deliver=self.mail,
                     start=start, end=end)
         replay(**(args | kwargs))
+
+    def test_date_progress_including_empty_and_skipped(self):
+        self.fetch.side_effect = [[A], []]
+        with redirect_stdout(StringIO()) as output:
+            self.run_days(auto_start="2026-01-01")
+            self.run_days(auto_start="2026-01-01")
+        log = output.getvalue()
+        self.assertIn("[1/2] 2026-01-01 querying arXiv", log)
+        self.assertIn("[2/2] 2026-01-02 found 0, pending 0", log)
+        self.assertIn("[2/2] 2026-01-02 already processed, skipping", log)
+        self.assertEqual(self.fetch.call_count, 2)
 
     def test_no_implicit_origin_even_after_manual(self):
         self.run_days("2025-12-31", "2025-12-31")

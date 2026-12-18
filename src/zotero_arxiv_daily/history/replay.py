@@ -107,14 +107,19 @@ def replay(store, today, query, receiver, limit, search, rank, deliver,
     day, last = interval(state, today, start, end, auto_start)
     days = state["days"]
     cutoff = stable_through(today)
-    print(f"UTC submission dates {day} through {last}, stable through {cutoff}")
+    print(f"UTC submission dates {day} through {last}, stable through {cutoff}", flush=True)
+    first = day
+    total = (last - first).days + 1
     while day <= last:
         label = day.isoformat()
+        prefix = f"[{(day - first).days + 1}/{total}] {label}"
         previous = days.get(label)
         # Never derive the cursor from max(days). Manual ranges can leave gaps.
         if previous and previous["status"] != "provisional" and not start:
+            print(f"{prefix} already processed, skipping", flush=True)
             day += DAY
             continue
+        print(f"{prefix} querying arXiv", flush=True)
         ids = list(dict.fromkeys(canonical(pid) for pid in search(day, cats)))
         fingerprints = {pid: digest(store.key, pid) for pid in ids}
         old = previous["ids"] if previous else []
@@ -125,6 +130,7 @@ def replay(store, today, query, receiver, limit, search, rank, deliver,
         # not send a second top-K from the same successfully screened cohort.
         pending = [pid for pid, fp in fingerprints.items()
                    if fp not in sent and fp not in omitted and (start or fp not in screened)]
+        print(f"{prefix} found {len(ids)}, pending {len(pending)}", flush=True)
         selected = []
         if pending:
             chosen, picked, tail = top_k(pending, rank, limit)
@@ -132,7 +138,7 @@ def replay(store, today, query, receiver, limit, search, rank, deliver,
             omitted.update(fingerprints[pid] for pid in tail)
             deliver(day, chosen)  # Raises on rendering, login or delivery failure.
         elif day > cutoff:
-            print(f"{label} still mutable, no new delivery, left open")
+            print(f"{label} still mutable, no new delivery, left open", flush=True)
             day += DAY
             continue
 
@@ -150,6 +156,7 @@ def replay(store, today, query, receiver, limit, search, rank, deliver,
         if previous != receipt:
             days[label] = receipt
             store.save(state)
+            print(f"{prefix} checkpoint saved", flush=True)
             sent.update(selected)
             screened.update(omitted)
         print(f"{label} {status}, {len(selected)} sent", flush=True)
