@@ -1,0 +1,31 @@
+REPLAY.md
+  s_f7ca9fd46570bc::t_ef5810f9c3cf7e 83-90
+offline_tests/test_embedding_cache.py
+  s_f7ca9fd46570bc::t_6740abc86310cc 1-63
+offline_tests/test_replay.py
+  s_f7ca9fd46570bc::t_fe0ed5aae2189c 2-3,35-45
+offline_tests/test_v1.py
+  s_f7ca9fd46570bc::t_7ba845850cd3cd 3-4,76-97
+src/zotero_arxiv_daily/history/integration.py
+  s_f7ca9fd46570bc::t_81226b6d773869 91-94,97,101,105-106,109,112,114
+src/zotero_arxiv_daily/history/replay.py
+  s_f7ca9fd46570bc::t_53131dfd4a7255 110-112,115,119,122,133,141,159
+src/zotero_arxiv_daily/reranker/local.py
+  s_f7ca9fd46570bc::t_2df61e44f11e36 1,4,6-9,12-16,21,31-46,48-50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "172650f782a637922fdd94a31e95a55f4ce360cc",
+  "prompts": {},
+  "sessions": {
+    "s_f7ca9fd46570bc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28796-e801-7f83-9b40-123131f38305",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "linxinyaooo <linxinyao1015@gmail.com>"
+    }
+  }
+}
