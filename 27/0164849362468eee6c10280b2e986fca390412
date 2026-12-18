@@ -1,0 +1,19 @@
+offline_tests/test_v1.py
+  s_f7ca9fd46570bc::t_093b0e228cd118 37-43,110-132
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "270164849362468eee6c10280b2e986fca390412",
+  "prompts": {},
+  "sessions": {
+    "s_f7ca9fd46570bc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28796-e801-7f83-9b40-123131f38305",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "linxinyaooo <linxinyao1015@gmail.com>"
+    }
+  }
+}
