@@ -1,0 +1,19 @@
+src/zotero_arxiv_daily/protocol.py
+  s_f7ca9fd46570bc::t_6873667af6d956 12-17,74,105
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "70187f79928bb25f2529915029c01f7a9085736a",
+  "prompts": {},
+  "sessions": {
+    "s_f7ca9fd46570bc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28796-e801-7f83-9b40-123131f38305",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "linxinyaooo <linxinyao1015@gmail.com>"
+    }
+  }
+}
